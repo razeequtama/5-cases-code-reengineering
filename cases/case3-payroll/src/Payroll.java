@@ -11,16 +11,7 @@ public class Payroll {
     List<Employee> employees = new ArrayList<>();
     void add(Employee e){ employees.add(e); }
     double pay(Employee e) {
-        double gross;
-        if (e.type.equals("hourly")) {
-            if (e.hours > 160) gross = 160 * e.rate + (e.hours - 160) * e.rate * 1.5;
-            else gross = e.hours * e.rate;
-        } else if (e.type.equals("salaried")) {
-            gross = e.rate;
-            if (e.hours > 200) gross = gross + (e.hours - 200) * (e.rate / 200) * 0.5;
-        } else {
-            gross = e.hours * e.rate;
-        }
+        double gross = GrossPayPolicies.forType(e.type).computeGross(e);
         double tax;
         if (e.region.equals("west")) {
             if (gross <= 5000000) tax = gross * 0.05;
