@@ -21,26 +21,19 @@ public class Webshop {
     List<Product> catalog = new ArrayList<>();
     List<Customer> customers = new ArrayList<>();
     List<String> log = new ArrayList<>();
+    private final PricingService pricing = new PricingService();
+    private final ShippingCalculator shippingCalculator = new ShippingCalculator();
+
     void addProduct(Product p){ catalog.add(p); }
     void addCustomer(Customer c){ customers.add(c); }
     Product find(String sku){ for (Product p : catalog) if (p.sku.equals(sku)) return p; return null; }
 
     double checkout(Customer customer, List<LineItem> items) {
-        double subtotal = 0;
-        for (LineItem li : items) subtotal += li.product.price * li.qty;
-        double discount = 0;
-        if (customer.type.equals("regular")) discount = 0;
-        else if (customer.type.equals("premium")) discount = subtotal * 0.05;
-        else if (customer.type.equals("vip")) discount = subtotal >= 1000000 ? subtotal * 0.15 : subtotal * 0.10;
+        double subtotal = pricing.subtotal(items);
+        double discount = pricing.discount(customer, subtotal);
         double afterDiscount = subtotal - discount;
-        double weight = 0;
-        for (LineItem li : items) weight += li.product.weightKg * li.qty;
-        double shipping;
-        if (customer.country.equals("ID")) shipping = afterDiscount >= 500000 ? 0 : 20000 + weight * 2000;
-        else if (customer.country.equals("SG")) shipping = 35000 + weight * 4000;
-        else if (customer.country.equals("US")) shipping = 90000 + weight * 9000;
-        else shipping = 50000 + weight * 5000;
-        double tax = afterDiscount * 0.11;
+        double shipping = shippingCalculator.calculate(customer.country, afterDiscount, items);
+        double tax = pricing.tax(afterDiscount);
         double total = afterDiscount + shipping + tax;
         for (LineItem li : items) {
             if (li.product.stock < li.qty) { System.out.println("Out of stock: " + li.product.name); return -1; }
@@ -55,13 +48,10 @@ public class Webshop {
         return total;
     }
     double quote(Customer customer, List<LineItem> items) {
-        double subtotal = 0;
-        for (LineItem li : items) subtotal += li.product.price * li.qty;
-        double discount = 0;
-        if (customer.type.equals("regular")) discount = 0;
-        else if (customer.type.equals("premium")) discount = subtotal * 0.05;
-        else if (customer.type.equals("vip")) discount = subtotal >= 1000000 ? subtotal * 0.15 : subtotal * 0.10;
-        return (subtotal - discount) * 1.11;
+        double subtotal = pricing.subtotal(items);
+        double discount = pricing.discount(customer, subtotal);
+        double afterDiscount = subtotal - discount;
+        return afterDiscount + pricing.tax(afterDiscount);
     }
     public static void main(String[] a) {
         Webshop shop = new Webshop();
