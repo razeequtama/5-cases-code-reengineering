@@ -2,6 +2,12 @@ import java.util.*;
 
 class PricingService {
     private static final double TAX_RATE = 0.11;
+    private static final DiscountPolicy DEFAULT_DISCOUNT = new RegularDiscount();
+    private static final Map<String, DiscountPolicy> DISCOUNT_POLICIES = Map.of(
+        "regular", DEFAULT_DISCOUNT,
+        "premium", new PremiumDiscount(),
+        "vip", new VipDiscount()
+    );
 
     double subtotal(List<LineItem> items) {
         double sum = 0;
@@ -12,10 +18,7 @@ class PricingService {
     }
 
     double discount(Customer customer, double subtotal) {
-        if (customer.type.equals("regular")) return 0;
-        if (customer.type.equals("premium")) return subtotal * 0.05;
-        if (customer.type.equals("vip")) return subtotal >= 1000000 ? subtotal * 0.15 : subtotal * 0.10;
-        return 0;
+        return DISCOUNT_POLICIES.getOrDefault(customer.type, DEFAULT_DISCOUNT).discount(subtotal);
     }
 
     double tax(double taxableAmount) {
