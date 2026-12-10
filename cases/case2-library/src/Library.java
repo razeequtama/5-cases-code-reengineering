@@ -21,15 +21,16 @@ public class Library {
     List<Member> members = new ArrayList<>();
     List<Loan> loans = new ArrayList<>();
     int today = 0;
+    private final LoanPolicy loanPolicy = new LoanPolicy();
+    private final FinePolicy finePolicy = new FinePolicy();
+
     Book findBook(String isbn){ for (Book b : books) if (b.isbn.equals(isbn)) return b; return null; }
     Member findMember(String name){ for (Member m : members) if (m.name.equals(name)) return m; return null; }
 
     void borrow(String memberName, String isbn) {
         Member m = findMember(memberName);
-        int limit; int period;
-        if (m.type.equals("student")) { limit = 5; period = 14; }
-        else if (m.type.equals("staff")) { limit = 20; period = 30; }
-        else { limit = 2; period = 7; }
+        int limit = loanPolicy.borrowLimit(m.type);
+        int period = loanPolicy.loanPeriodDays(m.type);
         if (m.borrowed.size() >= limit) { System.out.println(m.name + " hit limit " + limit); return; }
         Book b = findBook(isbn);
         if (b == null || b.available <= 0) { System.out.println("Unavailable: " + isbn); return; }
@@ -44,19 +45,14 @@ public class Library {
         if (loan == null) { System.out.println("No loan"); return 0; }
         loan.returned = true;
         Book b = findBook(isbn); b.available++; m.borrowed.remove(isbn);
-        int daysLate = today - loan.dueDay; if (daysLate < 0) daysLate = 0;
-        double fine;
-        if (m.type.equals("student")) fine = daysLate * 1000;
-        else if (m.type.equals("staff")) fine = daysLate * 500;
-        else fine = daysLate * 2000;
+        int daysLate = Math.max(0, today - loan.dueDay);
+        double fine = finePolicy.calculateFine(m.type, daysLate);
         m.finesPaid += (int) fine;
         System.out.println(m.name + " returned " + b.title + ", " + daysLate + " late, fine " + fine);
         return fine;
     }
     double estimateFine(String memberType, int daysLate) {
-        if (memberType.equals("student")) return daysLate * 1000;
-        else if (memberType.equals("staff")) return daysLate * 500;
-        else return daysLate * 2000;
+        return finePolicy.calculateFine(memberType, daysLate);
     }
     void report() {
         System.out.println("-- report day " + today + " --");
