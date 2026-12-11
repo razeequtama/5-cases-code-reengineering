@@ -8,22 +8,13 @@ class Employee {
     }
 }
 public class Payroll {
+    private static final double DEPENDENT_ALLOWANCE = 300_000;
     List<Employee> employees = new ArrayList<>();
     void add(Employee e){ employees.add(e); }
     double pay(Employee e) {
         double gross = GrossPayPolicies.forType(e.type).computeGross(e);
-        double tax;
-        if (e.region.equals("west")) {
-            if (gross <= 5000000) tax = gross * 0.05;
-            else if (gross <= 10000000) tax = gross * 0.15;
-            else tax = gross * 0.25;
-        } else if (e.region.equals("east")) {
-            if (gross <= 6000000) tax = gross * 0.04;
-            else tax = gross * 0.20;
-        } else {
-            tax = gross * 0.10;
-        }
-        double allowance = e.dependents * 300000;
+        double tax = TaxStrategies.forRegion(e.region).computeTax(gross);
+        double allowance = e.dependents * DEPENDENT_ALLOWANCE;
         double net = gross - tax + allowance;
         System.out.println(e.name + " [" + e.type + "/" + e.region + "] gross=" + gross + " tax=" + tax + " allow=" + allowance + " net=" + net);
         return net;
