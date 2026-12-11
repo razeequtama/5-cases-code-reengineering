@@ -14,8 +14,6 @@ class Reservation {
 public class Booking {
     private static final int OPEN_HOUR = 8;
     private static final int CLOSE_HOUR = 20;
-    private static final int HIGH_FLOOR_THRESHOLD = 5;
-    private static final double HIGH_FLOOR_MULTIPLIER = 1.2;
 
     List<Room> rooms = new ArrayList<>();
     List<Reservation> reservations = new ArrayList<>();
@@ -40,12 +38,7 @@ public class Booking {
     double book(String roomName, String day, int start, int end, String by, int people) {
         Room room = validateBooking(roomName, day, start, end, people);
         if (room == null) return -1;
-        int hours = end - start;
-        double price;
-        if (room.type.equals("standard")) price = hours * 50000;
-        else if (room.type.equals("meeting")) price = hours * 120000;
-        else price = hours * 300000;
-        if (room.floor >= HIGH_FLOOR_THRESHOLD) price = price * HIGH_FLOOR_MULTIPLIER;
+        double price = RoomPricingPolicies.calculatePrice(room, end - start);
         reservations.add(new Reservation(roomName, day, start, end, by, people));
         System.out.println(by + " booked " + roomName + " " + day + " " + start + "-" + end + " (" + people + "p) = " + price);
         return price;
