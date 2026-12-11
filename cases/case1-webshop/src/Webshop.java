@@ -22,7 +22,15 @@ public class Webshop {
     List<Customer> customers = new ArrayList<>();
     List<String> log = new ArrayList<>();
     private final PricingService pricing = new PricingService();
-    private final ShippingCalculator shippingCalculator = new ShippingCalculator();
+    private final ShippingProvider shippingProvider;
+
+    Webshop() {
+        this(new ShippingCalculator());
+    }
+
+    Webshop(ShippingProvider shippingProvider) {
+        this.shippingProvider = shippingProvider;
+    }
 
     void addProduct(Product p){ catalog.add(p); }
     void addCustomer(Customer c){ customers.add(c); }
@@ -32,7 +40,7 @@ public class Webshop {
         double subtotal = pricing.subtotal(items);
         double discount = pricing.discount(customer, subtotal);
         double afterDiscount = subtotal - discount;
-        double shipping = shippingCalculator.calculate(customer.country, afterDiscount, items);
+        double shipping = shippingProvider.calculate(customer.country, afterDiscount, ShippingCalculator.totalWeight(items));
         double tax = pricing.tax(afterDiscount);
         double total = afterDiscount + shipping + tax;
         for (LineItem li : items) {
