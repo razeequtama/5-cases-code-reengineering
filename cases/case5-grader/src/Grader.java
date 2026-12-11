@@ -1,30 +1,20 @@
 // Grader - legacy quiz/exam scoring.  javac Grader.java && java Grader
 import java.util.*;
 
-class Question {
-    String type; String prompt; String answer; int points;
-    Question(String type, String prompt, String answer, int points){ this.type=type; this.prompt=prompt; this.answer=answer; this.points=points; }
-}
 class Submission {
     String student; List<String> responses;
     Submission(String student, List<String> responses){ this.student=student; this.responses=responses; }
 }
 public class Grader {
     List<Question> questions = new ArrayList<>();
-    void add(Question q){ questions.add(q); }
+    void add(Question q){
+        questions.add(q.getClass() == Question.class ? Question.create(q.type, q.prompt, q.answer, q.points) : q);
+    }
     int score(Submission sub) {
         int total = 0;
         for (int i = 0; i < questions.size(); i++) {
-            Question q = questions.get(i);
             String resp = i < sub.responses.size() ? sub.responses.get(i) : "";
-            if (q.type.equals("mc")) { if (resp.equalsIgnoreCase(q.answer)) total += q.points; }
-            else if (q.type.equals("tf")) { if (resp.equalsIgnoreCase(q.answer)) total += q.points; }
-            else if (q.type.equals("short")) { if (resp.trim().equalsIgnoreCase(q.answer.trim())) total += q.points; }
-            else if (q.type.equals("multi")) {
-                String[] want = q.answer.split(","); String[] got = resp.split(",");
-                Arrays.sort(want); Arrays.sort(got);
-                if (Arrays.equals(want, got)) total += q.points;
-            }
+            total += questions.get(i).score(resp);
         }
         return total;
     }
