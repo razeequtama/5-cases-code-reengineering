@@ -22,6 +22,7 @@ class Question {
         if (type.equals("tf")) return new TfQuestion(prompt, answer, points);
         if (type.equals("short")) return new ShortQuestion(prompt, answer, points);
         if (type.equals("multi")) return new MultiQuestion(prompt, answer, points);
+        if (type.equals("numeric")) return new NumericQuestion(prompt, answer, points);
         return new UnknownQuestion(type, prompt, answer, points);
     }
 }
@@ -72,6 +73,31 @@ class MultiQuestion extends Question {
         Arrays.sort(want);
         Arrays.sort(got);
         return Arrays.equals(want, got) ? points : 0;
+    }
+}
+
+class NumericQuestion extends Question {
+    private static final double DEFAULT_TOLERANCE = 0.01;
+    private final double tolerance;
+
+    NumericQuestion(String prompt, String answer, int points) {
+        this(prompt, answer, points, DEFAULT_TOLERANCE);
+    }
+
+    NumericQuestion(String prompt, String answer, int points, double tolerance) {
+        super("numeric", prompt, answer, points);
+        this.tolerance = tolerance;
+    }
+
+    @Override
+    int score(String response) {
+        try {
+            double expected = Double.parseDouble(answer.trim());
+            double actual = Double.parseDouble(response.trim());
+            return Math.abs(actual - expected) <= tolerance ? points : 0;
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
     }
 }
 
