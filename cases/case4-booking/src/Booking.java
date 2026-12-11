@@ -15,14 +15,26 @@ public class Booking {
     private static final int OPEN_HOUR = 8;
     private static final int CLOSE_HOUR = 20;
 
+    private final int cleanupBufferHours;
     List<Room> rooms = new ArrayList<>();
     List<Reservation> reservations = new ArrayList<>();
+
+    Booking() {
+        this(0);
+    }
+
+    Booking(int cleanupBufferHours) {
+        if (cleanupBufferHours < 0) throw new IllegalArgumentException("Cleanup buffer must be >= 0");
+        this.cleanupBufferHours = cleanupBufferHours;
+    }
+
     void addRoom(Room r){ rooms.add(r); }
     Room findRoom(String name){ for (Room r : rooms) if (r.name.equals(name)) return r; return null; }
 
     boolean isFree(String roomName, String day, int start, int end) {
         for (Reservation r : reservations)
-            if (!r.cancelled && r.room.equals(roomName) && r.day.equals(day) && start < r.end && end > r.start) return false;
+            if (!r.cancelled && r.room.equals(roomName) && r.day.equals(day)
+                    && start < r.end + cleanupBufferHours && end + cleanupBufferHours > r.start) return false;
         return true;
     }
 
