@@ -39,11 +39,27 @@ class FlatTaxStrategy implements TaxStrategy {
     }
 }
 
+class NorthTaxStrategy implements TaxStrategy {
+    private static final double LOW_BRACKET = 4_000_000;
+    private static final double MID_BRACKET = 8_000_000;
+    private static final double LOW_RATE = 0.03;
+    private static final double MID_RATE = 0.12;
+    private static final double HIGH_RATE = 0.22;
+
+    @Override
+    public double computeTax(double gross) {
+        if (gross <= LOW_BRACKET) return gross * LOW_RATE;
+        if (gross <= MID_BRACKET) return gross * MID_RATE;
+        return gross * HIGH_RATE;
+    }
+}
+
 class TaxStrategies {
     private static final TaxStrategy DEFAULT_STRATEGY = new FlatTaxStrategy();
     private static final Map<String, TaxStrategy> STRATEGIES = Map.of(
         "west", new WestTaxStrategy(),
-        "east", new EastTaxStrategy()
+        "east", new EastTaxStrategy(),
+        "north", new NorthTaxStrategy()
     );
 
     static TaxStrategy forRegion(String region) {
