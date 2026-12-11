@@ -1,5 +1,7 @@
 class FinePolicy {
     double calculateFine(String memberType, int daysLate) {
-        return daysLate * MemberPolicies.forType(memberType).dailyFineRate();
+        MemberPolicy policy = MemberPolicies.forType(memberType);
+        double rawFine = daysLate * policy.dailyFineRate();
+        return Math.min(rawFine, policy.maxFine());
     }
 }
