@@ -12,6 +12,11 @@ class Reservation {
     }
 }
 public class Booking {
+    private static final int OPEN_HOUR = 8;
+    private static final int CLOSE_HOUR = 20;
+    private static final int HIGH_FLOOR_THRESHOLD = 5;
+    private static final double HIGH_FLOOR_MULTIPLIER = 1.2;
+
     List<Room> rooms = new ArrayList<>();
     List<Reservation> reservations = new ArrayList<>();
     void addRoom(Room r){ rooms.add(r); }
@@ -22,22 +27,25 @@ public class Booking {
             if (!r.cancelled && r.room.equals(roomName) && r.day.equals(day) && start < r.end && end > r.start) return false;
         return true;
     }
-    double book(String roomName, String day, int start, int end, String by, int people) {
+
+    private Room validateBooking(String roomName, String day, int start, int end, int people) {
         Room room = findRoom(roomName);
-        if (room == null) { System.out.println("No room: " + roomName); return -1; }
-        if (start < 8 || end > 20 || end <= start) { System.out.println("Bad time"); return -1; }
-        if (people > room.capacity) { System.out.println("Over capacity " + room.capacity); return -1; }
-        for (Reservation r : reservations) {
-            if (!r.cancelled && r.room.equals(roomName) && r.day.equals(day) && start < r.end && end > r.start) {
-                System.out.println("Clash on " + roomName + " " + day); return -1;
-            }
-        }
+        if (room == null) { System.out.println("No room: " + roomName); return null; }
+        if (start < OPEN_HOUR || end > CLOSE_HOUR || end <= start) { System.out.println("Bad time"); return null; }
+        if (people > room.capacity) { System.out.println("Over capacity " + room.capacity); return null; }
+        if (!isFree(roomName, day, start, end)) { System.out.println("Clash on " + roomName + " " + day); return null; }
+        return room;
+    }
+
+    double book(String roomName, String day, int start, int end, String by, int people) {
+        Room room = validateBooking(roomName, day, start, end, people);
+        if (room == null) return -1;
         int hours = end - start;
         double price;
         if (room.type.equals("standard")) price = hours * 50000;
         else if (room.type.equals("meeting")) price = hours * 120000;
         else price = hours * 300000;
-        if (room.floor >= 5) price = price * 1.2;
+        if (room.floor >= HIGH_FLOOR_THRESHOLD) price = price * HIGH_FLOOR_MULTIPLIER;
         reservations.add(new Reservation(roomName, day, start, end, by, people));
         System.out.println(by + " booked " + roomName + " " + day + " " + start + "-" + end + " (" + people + "p) = " + price);
         return price;
