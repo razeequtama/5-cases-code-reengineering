@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "refactor/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Compile and run all 5 cases
+        run: |
+          set -e
+          run_case() {
+            case_dir="$1"
+            main_class="$2"
+            out_dir="out/${case_dir}"
+            mkdir -p "$out_dir"
+            javac -d "$out_dir" cases/${case_dir}/src/*.java
+            if ls cases/${case_dir}/test/*.java >/dev/null 2>&1; then
+              javac -cp "$out_dir" -d "$out_dir" cases/${case_dir}/test/*.java
+              for test_file in cases/${case_dir}/test/*Test.java; do
+                test_class="$(basename "$test_file" .java)"
+                echo "Running ${case_dir}: ${test_class}"
+                java -ea -cp "$out_dir" "$test_class"
+              done
+            else
+              echo "Running ${case_dir}: ${main_class}"
+              java -cp "$out_dir" "$main_class"
+            fi
+          }
+
+          run_case case1-webshop Webshop
+          run_case case2-library Library
+          run_case case3-payroll Payroll
+          run_case case4-booking Booking
+          run_case case5-grader Grader
