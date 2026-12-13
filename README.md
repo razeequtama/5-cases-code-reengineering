@@ -1,12 +1,10 @@
 # 5 Cases — Code Reengineering Final Project
 
-[![CI](https://github.com/razeequtama/5-cases-code-reengineering/actions/workflows/ci.yml/badge.svg?branch=refactor%2Ffive-cases)](https://github.com/razeequtama/5-cases-code-reengineering/actions/workflows/ci.yml)
-
 COSC6048001 - Code Reengineering (Session 26 Showcase).
 
 ## Team
 
-| Member | Role / Focus *(placeholder — adjust as needed)* |
+| Member | Role / Focus |
 | :--- | :--- |
 | **Falah Aji Wiranata** | Case 5 (Grader), slide deck & design-decision defense |
 | **Muhammad Fatih Rafa Raditya Hasan** | Case 2 (Library), characterization & TDD feature tests |
